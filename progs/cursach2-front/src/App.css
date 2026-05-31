@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+p{
+  font-family: var(--mono);
+  user-select: none;
+}
