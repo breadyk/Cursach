@@ -104,6 +104,29 @@ public class DBManager
         return validateResponse(REQUEST);
     }
 
+    public bool UserExists(string login)
+    {
+        if (null == connection || connection.State != System.Data.ConnectionState.Open)
+            return false;
+
+        string REQUEST = $"SELECT Login FROM users WHERE Login='{login}'";
+        using (var command = new SqliteCommand(REQUEST, connection))
+        {
+            try
+            {
+                using (var reader = command.ExecuteReader())
+                {
+                    return reader.HasRows;
+                }
+            }
+            catch (Exception exp)
+            {
+                Console.WriteLine(exp.Message);
+                return false;
+            }
+        }
+    }
+
     public bool CheckUser(string login, string password)
     {
         if (null == connection) return false;

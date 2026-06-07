@@ -27,6 +27,9 @@ public static class AuthEndpoints
 
         app.MapPost("/signup", ([FromBody] Auth auth) =>
         {
+            if (db.UserExists(auth.login))
+                return Results.BadRequest(new { error = "Пользователь с таким логином уже существует" });
+
             if (db.AddUser(auth.login, auth.password))
                 return Results.Ok("User " + auth.login + " registered successfully!");
             return Results.Problem("Failed to register user " + auth.login);

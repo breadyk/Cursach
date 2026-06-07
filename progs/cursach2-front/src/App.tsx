@@ -89,11 +89,16 @@ function App() {
       });
 
       if (!res.ok) {
-        setAuthError(
-          authMode() === "login"
-            ? "Неверный логин или пароль"
-            : "Ошибка регистрации",
-        );
+        if (authMode() === "signup") {
+          try {
+            const err = await res.json();
+            setAuthError(err.error || "Ошибка регистрации");
+          } catch {
+            setAuthError("Ошибка регистрации");
+          }
+          return;
+        }
+        setAuthError("Неверный логин или пароль");
         return;
       }
 
@@ -102,6 +107,7 @@ function App() {
       setShowAuthModal(false);
       setAuthLogin("");
       setAuthPassword("");
+      setError("");
     } catch {
       setAuthError("Ошибка соединения с сервером");
     } finally {
@@ -247,6 +253,18 @@ function App() {
     setShowModal(false);
   };
 
+  const handleFileOpen = (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setMainText(reader.result as string);
+    };
+    reader.readAsText(file);
+    input.value = "";
+  };
+
   const closeModal = () => {
     setShowModal(false);
     setEncodeResult(null);
@@ -333,6 +351,21 @@ function App() {
                   : "Вставьте закодированный текст (бинарная строка)..."
               }
             />
+            <div class="flex flex-row justify-end">
+              <button
+                onClick={() => document.getElementById("file-input")?.click()}
+                class="font-mono text-xs text-blue-400 hover:text-blue-300 cursor-pointer"
+              >
+                Загрузить из файла
+              </button>
+              <input
+                id="file-input"
+                type="file"
+                accept=".txt"
+                class="hidden"
+                onChange={handleFileOpen}
+              />
+            </div>
             {methodTabs}
             <Show when={outerTab() === "encode"}>
               <Checkbox

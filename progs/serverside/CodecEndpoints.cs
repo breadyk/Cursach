@@ -24,6 +24,8 @@ public static class CodecEndpoints
         if (string.IsNullOrEmpty(request.Text))
             return Results.BadRequest(new { error = "Text cannot be empty." });
 
+        request.Text = PreprocessText(request.Text);
+
         if (request.Text.Length > MAX_TEXT_LENGTH)
             return Results.BadRequest(new { error = $"Text exceeds maximum length of {MAX_TEXT_LENGTH} characters." });
 
@@ -67,11 +69,18 @@ public static class CodecEndpoints
         }
     }
 
+    private static string PreprocessText(string text)
+    {
+        text = text.Replace("\r\n", " ").Replace("\n", " ").Replace("\r", " ");
+        text = Regex.Replace(text, @"\p{P}", " ");
+        return text;
+    }
+
     private static bool ValidateText(string text)
     {
         foreach (char c in text)
         {
-            if (char.IsControl(c))
+            if (char.IsControl(c) && c != '\n' && c != '\r')
                 return false;
             if (char.IsSurrogate(c))
                 return false;
